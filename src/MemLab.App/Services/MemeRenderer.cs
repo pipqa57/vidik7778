@@ -14,7 +14,7 @@ public static class MemeRenderer
 {
     private static readonly CultureInfo RuCulture = CultureInfo.GetCultureInfo("ru-RU");
     private static readonly Typeface MemeTypeface = new(
-        new FontFamily("Impact, Arial Black, Segoe UI"), FontWeights.Bold, FontStretches.Normal, FontStyles.Normal);
+        new FontFamily("Impact, Arial Black, Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
 
     public static BitmapSource Render(MemeProject project, BitmapSource source, int width, int height, bool showGuides)
     {
@@ -26,13 +26,22 @@ public static class MemeRenderer
         using (DrawingContext dc = visual.RenderOpen())
         {
             // Фон и изображение с обрезкой cover + масштаб + смещение.
+            // DrawingContext не имеет публичной перегрузки DrawImage(source, sourceRect, destRect),
+            // поэтому кадр задаём клипом, а положение картинки — матричной трансформацией.
             dc.DrawRectangle(Brushes.Black, null, new Rect(0, 0, width, height));
             var crop = CropCalculator.ComputeCover(
                 source.PixelWidth, source.PixelHeight, width, height,
                 project.CropScale, project.CropOffsetX, project.CropOffsetY);
-            var sourceRect = new Rect(crop.X, crop.Y, crop.Width, crop.Height);
-            var destRect = new Rect(0, 0, width, height);
-            dc.DrawImage(source, sourceRect, destRect);
+            var clipGeometry = new RectangleGeometry(new Rect(0, 0, width, height));
+            clipGeometry.Freeze();
+            double scaleX = width / Math.Max(1, crop.Width);
+            double scaleY = height / Math.Max(1, crop.Height);
+            var matrix = new Matrix(scaleX, 0, 0, scaleY, -crop.X * scaleX, -crop.Y * scaleY);
+            dc.PushClip(clipGeometry);
+            dc.PushTransform(new MatrixTransform(matrix));
+            dc.DrawImage(source, new Rect(0, 0, source.PixelWidth, source.PixelHeight));
+            dc.Pop();
+            dc.Pop();
 
             Brush textBrush = ParseTextBrush(project.TextColorHex);
             double fontPx = height * 0.042 * Math.Max(0.5, project.FontScale);
