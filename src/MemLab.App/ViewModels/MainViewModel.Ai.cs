@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Input;
 using MemLab.Core;
 
 namespace MemLab.App.ViewModels;
