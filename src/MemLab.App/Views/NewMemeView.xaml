@@ -55,9 +55,7 @@
 
             <TextBlock FontSize="16" FontWeight="SemiBold" Text="Или официальный поиск Pinterest" />
             <TextBlock TextWrapping="Wrap" Margin="0,4,0,8"
-                       Text="Используется только официальный Pinterest Developer Platform API v5: GET /search/partner/pins (beta). " +
-                       "Endpoint доступен не всем приложениям и только для стран AU, CA, GB, IE, NZ, US. Без одобренного приложения и токена " +
-                       "с правами pins:read поиск честно недоступен — приложение его не имитирует и страницы Pinterest не парсит." />
+                       Text="Используется только официальный Pinterest Developer Platform API v5: GET /search/partner/pins (beta). Endpoint доступен не всем приложениям и только для стран AU, CA, GB, IE, NZ, US. Без одобренного приложения и токена с правами pins:read поиск честно недоступен — приложение его не имитирует и страницы Pinterest не парсит." />
 
             <Border BorderBrush="#D9B23A" BorderThickness="1" Background="#FFF8E1" CornerRadius="6" Padding="12" Margin="0,0,0,10"
                     Visibility="{Binding ShowPinterestNotConfigured, Converter={StaticResource BoolVis}}">
