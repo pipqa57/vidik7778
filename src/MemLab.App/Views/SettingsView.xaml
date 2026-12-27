@@ -1,0 +1,102 @@
+<UserControl x:Class="MemLab.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16" MaxWidth="860">
+            <TextBlock FontSize="16" FontWeight="SemiBold" Text="AI-провайдер (анализ изображений)" />
+            <TextBlock TextWrapping="Wrap" Margin="0,2,0,8"
+                       Text="Нужен сервис с форматом chat/completions и поддержкой изображений (image_url). Приложение не предполагает, что любой endpoint умеет vision: если модель не поддерживает картинки, сервис вернёт ошибку — ниже есть подсказки по кодам." />
+            <TextBlock Text="Endpoint (полный адрес chat/completions):" />
+            <TextBox Text="{Binding Settings.AiEndpoint, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Например: https://api.openai.com/v1/chat/completions" />
+            <TextBlock Text="Модель:" Margin="0,6,0,0" />
+            <TextBox Text="{Binding Settings.AiModel, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Название модели, которая поддерживает анализ изображений у вашего провайдера" />
+            <TextBlock Text="API-ключ:" Margin="0,6,0,0" />
+            <PasswordBox x:Name="AiKeyPasswordBox" PasswordChanged="OnAiKeyPasswordChanged"
+                         ToolTip="Оставьте пустым, чтобы не менять сохранённый ключ" />
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                <TextBlock Text="Ключ сохранён (DPAPI)" Foreground="#1E7A34" FontWeight="SemiBold"
+                           Visibility="{Binding HasSavedAiKey, Converter={StaticResource BoolVis}}" />
+                <TextBlock Text="Ключ не задан — ручной режим доступен, анализ недоступен" Foreground="#8A5A00"
+                           Visibility="{Binding HasNoSavedAiKey, Converter={StaticResource BoolVis}}" Margin="8,0,0,0" />
+                <Button Content="Стереть ключ при сохранении" Command="{Binding ClearAiKeyCommand}" Margin="12,0,0,0" />
+            </StackPanel>
+            <CheckBox Content="Требовать у сервиса response_format = json_object (если ваш провайдер это поддерживает)"
+                      IsChecked="{Binding Settings.UseJsonResponseFormat, Mode=TwoWay}" Margin="0,8,0,0" />
+            <CheckBox Content="Не спрашивать повторно перед отправкой изображения в AI (я понимаю, что картинка уйдёт выбранному сервису)"
+                      IsChecked="{Binding Settings.AiConsentAcknowledged, Mode=TwoWay}" Margin="0,2,0,0" />
+            <Border Background="#EEF3FE" Padding="10" CornerRadius="6" Margin="0,10,0,0">
+                <StackPanel>
+                    <CheckBox Content="Демонстрационный mock-режим (без настоящего AI и без ключа)"
+                              IsChecked="{Binding IsDemoMode, Mode=TwoWay}" FontWeight="SemiBold" />
+                    <TextBlock TextWrapping="Wrap" Margin="24,2,0,0"
+                               Text="Mock ничего не видит на картинке и возвращает явно помеченные демо-подписи. Нужен только для знакомства с интерфейсом и тестов; для настоящего анализа выключите его и настройте провайдера выше." />
+                </StackPanel>
+            </Border>
+
+            <Separator Margin="0,16,0,12" />
+            <TextBlock FontSize="16" FontWeight="SemiBold" Text="Pinterest (официальный API, по умолчанию выключен)" />
+            <TextBlock TextWrapping="Wrap" Margin="0,2,0,8"
+                       Text="Поиск возможен только через официальный beta-endpoint /search/partner/pins и только если Pinterest открыл его вашему приложению. Без разрешений экран поиска честно показывает «не настроен» — локальная загрузка от этого не зависит." />
+            <CheckBox Content="Включить официальный поиск Pinterest"
+                      IsChecked="{Binding Settings.PinterestEnabled, Mode=TwoWay}" />
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <TextBlock Text="Страна поиска (только поддерживаемые endpoint'ом):" VerticalAlignment="Center" />
+                <ComboBox Width="110" Margin="8,0,0,0" ItemsSource="{Binding PinterestCountries}"
+                          SelectedItem="{Binding Settings.PinterestCountry, Mode=TwoWay}" />
+            </StackPanel>
+            <TextBlock Text="OAuth-токен доступа Pinterest (pins:read, boards:read):" Margin="0,8,0,0" />
+            <PasswordBox x:Name="PinterestTokenPasswordBox" PasswordChanged="OnPinterestTokenPasswordChanged" />
+            <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                <TextBlock Text="Токен сохранён (DPAPI)" Foreground="#1E7A34" FontWeight="SemiBold"
+                           Visibility="{Binding HasSavedPinterestToken, Converter={StaticResource BoolVis}}" />
+                <Button Content="Стереть токен при сохранении" Command="{Binding ClearPinterestTokenCommand}" Margin="12,0,0,0" />
+            </StackPanel>
+
+            <Separator Margin="0,16,0,12" />
+            <TextBlock FontSize="16" FontWeight="SemiBold" Text="Предпочтения по умолчанию" />
+            <TextBlock TextWrapping="Wrap" Margin="0,2,0,8" Foreground="#445"
+                       Text="Те же поля доступны на вкладке «Анализ и подписи» перед конкретным запросом. Здесь — значения по умолчанию." />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Тема / ниша:" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="0" Grid.Column="1" IsEditable="True" ItemsSource="{Binding TopicSuggestions}"
+                          Text="{Binding Preferences.Topic, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Аудитория:" VerticalAlignment="Center" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Preferences.Audience, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Стиль юмора:" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding HumorStyles}"
+                          SelectedItem="{Binding Preferences.HumorStyle, Mode=TwoWay}" />
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Избегать тем (через запятую):" VerticalAlignment="Center" />
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Preferences.AvoidTopics, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Избегать слов (через запятую):" VerticalAlignment="Center" />
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Preferences.AvoidWords, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+
+            <Separator Margin="0,16,0,12" />
+            <TextBlock FontSize="16" FontWeight="SemiBold" Text="Конфиденциальность" />
+            <TextBlock TextWrapping="Wrap" Margin="0,2,0,10"
+                       Text="История, картинки проектов и статистика хранятся локально: %LOCALAPPDATA%\MemLab (SQLite memlab.db, settings.json без секретов, secrets.dat — только DPAPI-шифр). В сеть приложение обращается только к указанному вами AI-endpoint и (если включен и настроен) к официальному API Pinterest. Автопубликации, парсинга Pinterest и выдуманных трендов/звуков нет." />
+
+            <WrapPanel>
+                <Button Content="Сохранить настройки" Command="{Binding SaveSettingsCommand}" FontWeight="SemiBold" Padding="16,8" />
+                <Button Content="Проверить поля (локально, без сети)" Command="{Binding ValidateSettingsCommand}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding SettingsStatusText}" TextWrapping="Wrap" Margin="0,8,0,0" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,100 @@
+<UserControl x:Class="MemLab.App.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock FontSize="16" FontWeight="SemiBold" Text="Локальная история (SQLite на компьютере)" VerticalAlignment="Center" />
+                <Button Content="Обновить" Command="{Binding RefreshHistoryCommand}" Margin="12,0,0,0" />
+            </StackPanel>
+            <TextBlock Text="{Binding HistoryStatusText}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="#445" />
+
+            <ListBox ItemsSource="{Binding HistoryProjects}" SelectedItem="{Binding SelectedHistoryProject, Mode=TwoWay}"
+                     MinHeight="180" Margin="0,0,0,12">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="4">
+                            <Image Source="{Binding Source.LocalPath}" Width="56" Height="56" Stretch="UniformToFill" Margin="0,0,8,0" />
+                            <StackPanel>
+                                <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                <TextBlock FontSize="12" Foreground="#556" TextWrapping="Wrap" MaxWidth="620">
+                                    <Run Text="{Binding CaptionFullText}" />
+                                </TextBlock>
+                                <TextBlock FontSize="12" Foreground="#66707F">
+                                    <Run Text="Обновлено: " />
+                                    <Run Text="{Binding UpdatedAt, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding Format, StringFormat='{}{0}'}" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding Source.RightsLabelRu}" />
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button Content="Открыть в редакторе"
+                                            Command="{Binding DataContext.OpenHistoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Content="★ Избранное (переключить)" Padding="10,4" Margin="2"
+                                                  Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  CommandParameter="{Binding}" />
+                                    <Button Content="Удалить"
+                                            Command="{Binding DataContext.DeleteHistoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <Separator Margin="0,2,0,10" />
+            <TextBlock FontSize="15" FontWeight="SemiBold" Text="Ручная статистика публикации (только ваши записи)" />
+            <TextBlock TextWrapping="Wrap" Margin="0,2,0,8"
+                       Text="Выберите проект выше и впишите цифры сами — приложение не подключается к TikTok, не публикует ничего автоматически и не выдумывает просмотры." />
+            <Grid IsEnabled="{Binding HasSelectedHistoryProject}" MaxWidth="760">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="180" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Просмотры:" VerticalAlignment="Center" />
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding StatsViews, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Лайки:" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <TextBox Grid.Row="0" Grid.Column="3" Text="{Binding StatsLikes, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Комментарии:" VerticalAlignment="Center" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding StatsComments, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="1" Grid.Column="2" Text="Сохранения:" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding StatsSaves, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Репосты:" VerticalAlignment="Center" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding StatsShares, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Grid.Row="2" Grid.Column="2" Text="Заметка:" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <TextBox Grid.Row="2" Grid.Column="3" Text="{Binding StatsNote, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+            <Button Content="Сохранить статистику для выбранного проекта" Command="{Binding SaveStatsCommand}"
+                    HorizontalAlignment="Left" Margin="0,6,0,12" />
+
+            <TextBlock FontSize="15" FontWeight="SemiBold" Text="Сравнение по стилю / теме / формату" />
+            <TextBlock TextWrapping="Wrap" Margin="0,2,0,6" Foreground="#445"
+                       Text="Простые средние только по вашим ручным записям выше. Это не переобучение модели и не знание алгоритма TikTok." />
+            <DataGrid ItemsSource="{Binding SummaryRows}" AutoGenerateColumns="False" IsReadOnly="True" MinHeight="120">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Стиль" Binding="{Binding Style}" Width="*" />
+                    <DataGridTextColumn Header="Тема" Binding="{Binding Topic}" Width="*" />
+                    <DataGridTextColumn Header="Формат" Binding="{Binding FormatLabel}" Width="110" />
+                    <DataGridTextColumn Header="Проектов" Binding="{Binding ProjectsCount}" Width="90" />
+                    <DataGridTextColumn Header="Ср. просмотры" Binding="{Binding AvgViews, StringFormat='{}{0:0}'}" Width="120" />
+                    <DataGridTextColumn Header="Ср. лайки" Binding="{Binding AvgLikes, StringFormat='{}{0:0}'}" Width="100" />
+                    <DataGridTextColumn Header="Ср. коммент." Binding="{Binding AvgComments, StringFormat='{}{0:0}'}" Width="115" />
+                    <DataGridTextColumn Header="Ср. сохран." Binding="{Binding AvgSaves, StringFormat='{}{0:0}'}" Width="110" />
+                    <DataGridTextColumn Header="Ср. репосты" Binding="{Binding AvgShares, StringFormat='{}{0:0}'}" Width="110" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,118 @@
+<UserControl x:Class="MemLab.App.Views.NewMemeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16">
+            <TextBlock FontSize="16" FontWeight="SemiBold" Text="Загрузите изображение (PNG/JPEG, до 20 МБ)" />
+            <TextBlock TextWrapping="Wrap" Margin="0,4,0,8"
+                       Text="Перетащите файл в эту область или нажмите «Открыть файл». Работает всегда, даже без API-ключей и без Pinterest." />
+
+            <Border BorderBrush="#8A94A8" BorderThickness="2" CornerRadius="8" Padding="18" Margin="0,4,0,10"
+                    Background="#F7F9FC">
+                <StackPanel>
+                    <TextBlock Text="Перетащите сюда изображение PNG или JPEG" HorizontalAlignment="Center" FontSize="15" />
+                    <Button Content="Открыть файл…" Command="{Binding OpenImageCommand}" HorizontalAlignment="Center"
+                            Margin="0,10,0,0" Padding="18,8" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding ImageInfoText}" TextWrapping="Wrap" Margin="0,2,0,8" />
+
+            <Border Background="#FFF3CD" Padding="10" CornerRadius="6" Margin="0,0,0,10"
+                    Visibility="{Binding ShowRightsWarning, Converter={StaticResource BoolVis}, FallbackValue=Collapsed}">
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold">
+                    ⚠ Права на это изображение неизвестны. Публикация где-либо (включая Pinterest) не означает,
+                    что картинку можно свободно перепубликовывать. Укажите статус справа — честно, как есть.
+                    Перед экспортом приложение попросит подтверждение.
+                </TextBlock>
+            </Border>
+
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Column="0" Text="Статус прав:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+                <ComboBox Grid.Column="1" SelectedIndex="{Binding RightsComboIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="Не знаю / неизвестно" />
+                    <ComboBoxItem Content="Моё собственное изображение" />
+                    <ComboBoxItem Content="Есть лицензия / разрешение" />
+                    <ComboBoxItem Content="Ограничено — не публиковать" />
+                </ComboBox>
+                <TextBlock Grid.Column="2" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Text="Приложение никогда не меняет «неизвестно» на «разрешено» автоматически." />
+            </Grid>
+
+            <Separator Margin="0,4,0,12" />
+
+            <TextBlock FontSize="16" FontWeight="SemiBold" Text="Или официальный поиск Pinterest" />
+            <TextBlock TextWrapping="Wrap" Margin="0,4,0,8"
+                       Text="Используется только официальный Pinterest Developer Platform API v5: GET /search/partner/pins (beta). Endpoint доступен не всем приложениям и только для стран AU, CA, GB, IE, NZ, US. Без одобренного приложения и токена с правами pins:read поиск честно недоступен — приложение его не имитирует и страницы Pinterest не парсит." />
+
+            <Border BorderBrush="#D9B23A" BorderThickness="1" Background="#FFF8E1" CornerRadius="6" Padding="12" Margin="0,0,0,10"
+                    Visibility="{Binding ShowPinterestNotConfigured, Converter={StaticResource BoolVis}}">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Pinterest не настроен / официальный доступ недоступен" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,4"
+                               Text="Как включить: 1) зарегистрируйте приложение в Pinterest Developer Platform; 2) запросите доступ к beta-endpoint партнёрского поиска; 3) в «Настройки → Pinterest» включите интеграцию и вставьте OAuth-токен с правами pins:read и boards:read. Токен хранится зашифрованно (DPAPI)." />
+                    <Button Content="Открыть настройки Pinterest" HorizontalAlignment="Left"
+                            Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBox Width="340" Text="{Binding PinterestSearchTerm, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Поисковый запрос, например: смешной кот" />
+                <ComboBox Width="110" ItemsSource="{Binding PinterestCountries}"
+                          SelectedItem="{Binding PinterestCountry, Mode=TwoWay}"
+                          ToolTip="Официальный endpoint поддерживает только эти коды стран" />
+                <Button Content="Найти в Pinterest (официально)" Command="{Binding PinterestSearchCommand}" Padding="12,6" />
+            </StackPanel>
+            <TextBlock Text="{Binding PinterestStatusText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+
+            <ItemsControl ItemsSource="{Binding PinterestResults}" Margin="0,0,0,12">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="200" Margin="4" BorderBrush="#C9D1DF" BorderThickness="1" CornerRadius="6" Padding="6">
+                            <StackPanel>
+                                <Image Source="{Binding ImageUrl}" Height="150" Stretch="UniformToFill" />
+                                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" Margin="0,4" MaxHeight="36" />
+                                <TextBlock FontSize="11" Foreground="#66707F" TextWrapping="Wrap">
+                                    <Run Text="Права: неизвестны · " />
+                                    <Run Text="{Binding Link}" />
+                                </TextBlock>
+                                <Button Content="Использовать это изображение"
+                                        Command="{Binding DataContext.UsePinterestPinCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Separator Margin="0,4,0,12" />
+
+            <TextBlock FontSize="15" FontWeight="SemiBold" Text="Ссылка на Pinterest как источник (без импорта картинки)" />
+            <TextBlock TextWrapping="Wrap" Margin="0,2,0,6"
+                       Text="Можно сохранить ссылку на пин рядом с проектом. Приложение НЕ скачивает картинку по произвольной ссылке и не выдаёт это за импорт — для мема всё равно загрузите файл с компьютера." />
+            <StackPanel Orientation="Horizontal">
+                <TextBox Width="520" Text="{Binding ManualLinkText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="https://www.pinterest.com/pin/…" />
+                <Button Content="Сохранить ссылку как источник" Command="{Binding SaveManualLinkCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

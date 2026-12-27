@@ -1,0 +1,118 @@
+<UserControl x:Class="MemLab.App.Views.EditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Предпросмотр -->
+        <StackPanel Grid.Column="0">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <ToggleButton Content="9:16" Padding="12,6" Margin="2"
+                              IsChecked="{Binding IsFormat916, Mode=TwoWay}" />
+                <ToggleButton Content="4:5" Padding="12,6" Margin="2"
+                              IsChecked="{Binding IsFormat45, Mode=TwoWay}" />
+                <ToggleButton Content="1:1" Padding="12,6" Margin="2"
+                              IsChecked="{Binding IsFormat11, Mode=TwoWay}" />
+                <TextBlock Text="{Binding SelectedFormatLabel}" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#556" />
+            </StackPanel>
+
+            <Border BorderBrush="#333" BorderThickness="1" Background="Black" HorizontalAlignment="Left" CornerRadius="4">
+                <Image x:Name="PreviewImage" Source="{Binding PreviewBitmap}" Stretch="Uniform"
+                       MaxWidth="430" MaxHeight="760"
+                       MouseLeftButtonDown="OnPreviewMouseDown" MouseMove="OnPreviewMouseMove" MouseLeftButtonUp="OnPreviewMouseUp"
+                       ToolTip="Перетаскивайте кадр, чтобы сдвинуть изображение внутри формата" />
+            </Border>
+            <TextBlock TextWrapping="Wrap" MaxWidth="430" Margin="0,6,0,0" Foreground="#66707F" FontSize="12"
+                       Text="Как двигать картинку: тяните мышью прямо по предпросмотру. Масштаб и точные смещения — ползунками справа." />
+            <CheckBox Content="Показывать безопасные зоны (направляющие) — в экспорт не попадают"
+                      IsChecked="{Binding ShowSafeZones, Mode=TwoWay}" Margin="0,6,0,0" />
+        </StackPanel>
+
+        <!-- Панель управления -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Margin="16,0,0,0">
+            <StackPanel IsEnabled="{Binding HasImage}">
+                <TextBlock FontSize="15" FontWeight="SemiBold" Text="Текст мема (можно править вручную)" />
+                <TextBlock Text="Верхняя строка:" Margin="0,6,0,0" />
+                <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52"
+                         Text="{Binding CurrentProject.TopText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="Нижняя строка:" Margin="0,4,0,0" />
+                <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="52"
+                         Text="{Binding CurrentProject.BottomText, UpdateSourceTrigger=PropertyChanged}" />
+
+                <Separator Margin="0,10,0,8" />
+                <TextBlock FontSize="15" FontWeight="SemiBold" Text="Оформление текста" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="Размер текста:" VerticalAlignment="Center" Width="150" />
+                    <Slider Width="220" Minimum="0.6" Maximum="1.8" TickFrequency="0.1"
+                            Value="{Binding CurrentProject.FontScale, Mode=TwoWay}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="Выравнивание:" VerticalAlignment="Center" Width="150" />
+                    <Button Content="Слева" Command="{Binding SetAlignmentCommand}" CommandParameter="Left" />
+                    <Button Content="По центру" Command="{Binding SetAlignmentCommand}" CommandParameter="Center" />
+                    <Button Content="Справа" Command="{Binding SetAlignmentCommand}" CommandParameter="Right" />
+                </StackPanel>
+
+                <TextBlock Text="Цвет текста:" Margin="0,8,0,0" />
+                <WrapPanel Margin="0,2,0,0">
+                    <Button Content="Белый" Background="White" Foreground="Black" Command="{Binding SetTextColorCommand}" CommandParameter="#FFFFFF" />
+                    <Button Content="Жёлтый" Background="#FFE600" Foreground="Black" Command="{Binding SetTextColorCommand}" CommandParameter="#FFE600" />
+                    <Button Content="Чёрный" Background="#222222" Foreground="White" Command="{Binding SetTextColorCommand}" CommandParameter="#111111" />
+                    <Button Content="Красный" Background="#FF3B30" Foreground="White" Command="{Binding SetTextColorCommand}" CommandParameter="#FF3B30" />
+                    <Button Content="Голубой" Background="#00C8E0" Foreground="Black" Command="{Binding SetTextColorCommand}" CommandParameter="#00C8E0" />
+                    <Button Content="Зелёный" Background="#7CFF6B" Foreground="Black" Command="{Binding SetTextColorCommand}" CommandParameter="#7CFF6B" />
+                    <Button Content="Оранжевый" Background="#FF9F1A" Foreground="Black" Command="{Binding SetTextColorCommand}" CommandParameter="#FF9F1A" />
+                </WrapPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="Свой HEX:" VerticalAlignment="Center" />
+                    <TextBox Width="120" Text="{Binding CurrentProject.TextColorHex, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Например #FF00AA" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="Контур текста:" VerticalAlignment="Center" Width="150" />
+                    <CheckBox Content="Включён" IsChecked="{Binding CurrentProject.OutlineEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <TextBlock Text="Толщина контура:" VerticalAlignment="Center" Width="150" />
+                    <Slider Width="220" Minimum="0" Maximum="3" TickFrequency="0.25"
+                            Value="{Binding CurrentProject.OutlineWidth, Mode=TwoWay}" />
+                </StackPanel>
+
+                <Separator Margin="0,10,0,8" />
+                <TextBlock FontSize="15" FontWeight="SemiBold" Text="Обрезка изображения" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <TextBlock Text="Масштаб (крупность):" VerticalAlignment="Center" Width="170" />
+                    <Slider Width="220" Minimum="1" Maximum="3" TickFrequency="0.1"
+                            Value="{Binding CurrentProject.CropScale, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="Сдвиг по горизонтали:" VerticalAlignment="Center" Width="170" />
+                    <Slider Width="220" Minimum="-1" Maximum="1" TickFrequency="0.05"
+                            Value="{Binding CurrentProject.CropOffsetX, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="Сдвиг по вертикали:" VerticalAlignment="Center" Width="170" />
+                    <Slider Width="220" Minimum="-1" Maximum="1" TickFrequency="0.05"
+                            Value="{Binding CurrentProject.CropOffsetY, Mode=TwoWay}" />
+                </StackPanel>
+                <Button Content="Сбросить обрезку" Command="{Binding ResetCropCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+
+                <Separator Margin="0,12,0,8" />
+                <WrapPanel>
+                    <Button Content="Копировать подпись" Command="{Binding CopyProjectCaptionCommand}" />
+                    <Button Content="Сохранить в историю" Command="{Binding SaveProjectCommand}" />
+                    <Button Content="Экспортировать PNG" Command="{Binding ExportPngCommand}"
+                            FontWeight="SemiBold" FontSize="15" Padding="16,8" />
+                </WrapPanel>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Foreground="#556" FontSize="12"
+                           Text="Экспорт: 9:16 → 1080×1920, 4:5 → 1080×1350, 1:1 → 1080×1080, PNG. Направляющие в файл не попадают. Видеоэкспорт в первую версию не входит — кнопок несуществующей функции нет." />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
