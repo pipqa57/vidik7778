@@ -1,0 +1,103 @@
+<Window x:Class="MemLab.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:MemLab.App"
+        xmlns:views="clr-namespace:MemLab.App.Views"
+        Title="МемЛаб — мемы без обещаний вирусности"
+        Width="1280" Height="820" MinWidth="1024" MinHeight="640">
+    <Window.Resources>
+        <local:EnumToVisibilityConverter x:Key="PageVis" />
+        <local:EnumToBooleanConverter x:Key="PageBool" />
+        <local:StringToVisibilityConverter x:Key="StringVis" />
+        <BooleanToVisibilityConverter x:Key="BoolVis" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Левая навигация -->
+        <Border Grid.Column="0" Background="#1F2430" Padding="10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="МемЛаб" Foreground="White" FontSize="26" FontWeight="Bold" Margin="4,6" />
+                    <TextBlock Text="поиск картинки → анализ → шутки → редактор → PNG"
+                               Foreground="#B9C0CC" TextWrapping="Wrap" FontSize="12" Margin="4,0,4,14" />
+
+                    <ToggleButton Content="1. Новый мем" HorizontalContentAlignment="Left" FontSize="15" Padding="10,8" Margin="0,2"
+                                  IsChecked="{Binding CurrentPage, Converter={StaticResource PageBool}, ConverterParameter=NewMeme, Mode=OneWay}"
+                                  Command="{Binding NavigateCommand}" CommandParameter="NewMeme" />
+                    <ToggleButton Content="2. Анализ и подписи" HorizontalContentAlignment="Left" FontSize="15" Padding="10,8" Margin="0,2"
+                                  IsChecked="{Binding CurrentPage, Converter={StaticResource PageBool}, ConverterParameter=Analysis, Mode=OneWay}"
+                                  Command="{Binding NavigateCommand}" CommandParameter="Analysis" />
+                    <ToggleButton Content="3. Редактор" HorizontalContentAlignment="Left" FontSize="15" Padding="10,8" Margin="0,2"
+                                  IsChecked="{Binding CurrentPage, Converter={StaticResource PageBool}, ConverterParameter=Editor, Mode=OneWay}"
+                                  Command="{Binding NavigateCommand}" CommandParameter="Editor" />
+                    <ToggleButton Content="4. Мои мемы" HorizontalContentAlignment="Left" FontSize="15" Padding="10,8" Margin="0,2"
+                                  IsChecked="{Binding CurrentPage, Converter={StaticResource PageBool}, ConverterParameter=History, Mode=OneWay}"
+                                  Command="{Binding NavigateCommand}" CommandParameter="History" />
+                    <ToggleButton Content="5. Настройки" HorizontalContentAlignment="Left" FontSize="15" Padding="10,8" Margin="0,2"
+                                  IsChecked="{Binding CurrentPage, Converter={StaticResource PageBool}, ConverterParameter=Settings, Mode=OneWay}"
+                                  Command="{Binding NavigateCommand}" CommandParameter="Settings" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Background="#2A3040" CornerRadius="6" Padding="8" Margin="0,0,0,8">
+                        <TextBlock TextWrapping="Wrap" Foreground="#D5DAE4" FontSize="12">
+                            Честно: приложение помогает придумывать и сравнивать шутки. Оно не предсказывает
+                            вирусность, лайки и алгоритмы TikTok.
+                        </TextBlock>
+                    </Border>
+                    <TextBlock Text="Ключи хранятся только через Windows DPAPI и никуда не логируются."
+                               Foreground="#8B94A7" TextWrapping="Wrap" FontSize="11" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Правая часть -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="#EEF1F6" Padding="14,8">
+                <TextBlock Text="{Binding CurrentPageTitle}" FontSize="20" FontWeight="SemiBold" />
+            </Border>
+
+            <Border Grid.Row="1" Background="#FFF3CD" Padding="12,6"
+                    Visibility="{Binding IsDemoMode, Converter={StaticResource BoolVis}}">
+                <TextBlock TextWrapping="Wrap" FontWeight="SemiBold">
+                    ДЕМО-РЕЖИМ mock-провайдера включён: подписи ниже — демонстрационные данные,
+                    а не настоящий анализ вашего изображения. Отключите его в Настройках после проверки интерфейса.
+                </TextBlock>
+            </Border>
+
+            <Border Grid.Row="2" Background="#FDECEA" Padding="12,6"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource StringVis}}">
+                <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="#7A1F1A" />
+            </Border>
+
+            <Border Grid.Row="3" Background="#EAF2FE" Padding="12,6"
+                    Visibility="{Binding StatusMessage, Converter={StaticResource StringVis}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding BusyText}" FontStyle="Italic" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="4">
+                <views:NewMemeView Visibility="{Binding CurrentPage, Converter={StaticResource PageVis}, ConverterParameter=NewMeme}" />
+                <views:AnalysisView Visibility="{Binding CurrentPage, Converter={StaticResource PageVis}, ConverterParameter=Analysis}" />
+                <views:EditorView Visibility="{Binding CurrentPage, Converter={StaticResource PageVis}, ConverterParameter=Editor}" />
+                <views:HistoryView Visibility="{Binding CurrentPage, Converter={StaticResource PageVis}, ConverterParameter=History}" />
+                <views:SettingsView Visibility="{Binding CurrentPage, Converter={StaticResource PageVis}, ConverterParameter=Settings}" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
