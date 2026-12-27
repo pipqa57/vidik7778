@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Net.Http;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using MemLab.Core;
 using MemLab.Data;
