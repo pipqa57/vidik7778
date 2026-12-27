@@ -62,9 +62,10 @@ public sealed class WindowsDpapiSecretProtector : ISecretProtector
         try
         {
             Marshal.Copy(data, 0, inBlob.PbData, data.Length);
+            DataBlob outBlob = default;
             bool ok = protect
-                ? CryptProtectData(ref inBlob, "MemLab", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, out var outBlob)
-                : CryptUnprotectData(ref inBlob, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, out var outBlob);
+                ? CryptProtectData(ref inBlob, "MemLab", IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, out outBlob)
+                : CryptUnprotectData(ref inBlob, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, CryptProtectUiForbidden, out outBlob);
             if (!ok)
                 throw new InvalidOperationException(
                     $"Windows DPAPI {(protect ? "не зашифровал" : "не расшифровал")} данные (ошибка Win32 {Marshal.GetLastWin32Error()}). " +

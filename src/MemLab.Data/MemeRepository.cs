@@ -176,9 +176,16 @@ public sealed class MemeRepository
     public void DeleteProject(string id)
     {
         using var db = new SqliteConnection(_dbPath);
-        db.Exec($"DELETE FROM feedback WHERE project_id = '{EscapeLiteral(id)}';");
-        db.Exec($"DELETE FROM publish_stats WHERE project_id = '{EscapeLiteral(id)}';");
-        db.Exec($"DELETE FROM projects WHERE id = '{EscapeLiteral(id)}';");
+        DeleteByProject(db, "DELETE FROM feedback WHERE project_id = @pid", id);
+        DeleteByProject(db, "DELETE FROM publish_stats WHERE project_id = @pid", id);
+        DeleteByProject(db, "DELETE FROM projects WHERE id = @pid", id);
+    }
+
+    private static void DeleteByProject(SqliteConnection db, string sql, string id)
+    {
+        using var stmt = db.Prepare(sql);
+        stmt.BindText(1, id);
+        stmt.Step();
     }
 
     public void SetFavorite(string id, bool favorite)

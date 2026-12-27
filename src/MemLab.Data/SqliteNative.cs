@@ -107,17 +107,13 @@ internal static class SqliteNative3
     {
         if (value is null)
         {
-            // NULL вместо пустой строки для необязательных полей.
-            [DllImport("winsqlite3", CallingConvention = CallingConvention.Cdecl)]
-            static extern int BindNull(IntPtr s, int i);
-            int rc = BindNull(stmt, index);
+            int rc = sqlite3_bind_null(stmt, index);
             EnsureOk(rc, "sqlite3_bind_null");
             return;
         }
+        // Байты UTF-8 напрямую: SQLITE_TRANSIENT заставляет SQLite скопировать их до возврата.
         byte[] bytes = Encoding.UTF8.GetBytes(value);
-        // Передаём как временный буфер: SQLite скопирует через SQLITE_TRANSIENT до конца шага.
-        // Чтобы не зависеть от владения указателем, используем строковую перегрузку с длиной в байтах.
-        int rc2 = sqlite3_bind_text(stmt, index, value, bytes.Length, Transient);
+        int rc2 = sqlite3_bind_text_bytes(stmt, index, bytes, bytes.Length, Transient);
         EnsureOk(rc2, "sqlite3_bind_text");
     }
 
