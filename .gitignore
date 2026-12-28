@@ -13,4 +13,6 @@ tsconfig.tsbuildinfo
 __pycache__/
 *.pyc
 build/
+release/
+release-installer/
 Output/

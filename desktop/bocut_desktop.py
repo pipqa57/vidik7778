@@ -3,10 +3,11 @@ import sys
 import time
 import threading
 import subprocess
+import urllib.request
 import ctypes
 from pathlib import Path
 
-# Включаем корректный Per-Monitor DPI на Windows (несколько мониторов)
+# Enable Per-Monitor DPI scaling on Windows
 if sys.platform == "win32":
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(2)
@@ -22,15 +23,40 @@ DATA_DIR = Path(os.environ.get("APPDATA", Path.home())) / "boCutStudio3"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def start_backend():
+def resolve_app_root() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent.parent
+
+
+def wait_for_server(timeout_sec: float = 20.0) -> bool:
+    deadline = time.time() + timeout_sec
+    check_url = f"{URL}/api/capabilities"
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(check_url, timeout=1.5) as resp:
+                if resp.status == 200:
+                    return True
+        except Exception:
+            time.sleep(0.35)
+    return False
+
+
+def start_backend(app_root: Path):
     env = os.environ.copy()
     env["NODE_ENV"] = "production"
     env["PORT"] = str(PORT)
-    env["BOCUT_DATA_DIR"] = str(DATA_DIR)  # Поддержка кириллицы через UTF-8
+    env["BOCUT_DATA_DIR"] = str(DATA_DIR)
     env["PYTHONUTF8"] = "1"
-    server_entry = Path(__file__).resolve().parent.parent / "dist-server" / "server.mjs"
+    server_entry = app_root / "dist-server" / "server.mjs"
+    if not server_entry.exists():
+        raise FileNotFoundError(
+            f"Не найден файл сервера: {server_entry}\n"
+            "Сначала запустите build_exe.bat из корня проекта."
+        )
     return subprocess.Popen(
         ["node", str(server_entry)],
+        cwd=str(app_root),
         env=env,
         creationflags=0x08000000 if sys.platform == "win32" else 0,
     )
@@ -76,8 +102,9 @@ def setup_tray(window):
 
 
 def main():
-    proc = start_backend()
-    time.sleep(1.5)
+    app_root = resolve_app_root()
+    proc = start_backend(app_root)
+    wait_for_server(20.0)
     bridge = DesktopBridge()
     window = webview.create_window(
         APP_TITLE,
@@ -92,7 +119,11 @@ def main():
     try:
         webview.start(gui="edgechromium" if sys.platform == "win32" else None)
     finally:
-        proc.terminate()
+        try:
+            proc.terminate()
+            proc.wait(timeout=4)
+        except Exception:
+            proc.kill()
 
 
 if __name__ == "__main__":

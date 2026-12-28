@@ -1,16 +1,23 @@
-# boCut Studio 3.0 — Windows Desktop (pywebview)
+# boCut Studio 3.0 — Сборка EXE для Windows (1 клик)
 
-## Сборка на Windows
-1. Установите Node.js 22+, Python 3.11+, FFmpeg в PATH и Inno Setup 6.
-2. Выполните: `npm install && npm run build`.
-3. Установите оболочку: `pip install -r desktop/requirements.txt`.
-4. Запуск без браузера: `python desktop/bocut_desktop.py`.
-5. Для .exe: `pyinstaller --noconsole --name bocut_desktop desktop/bocut_desktop.py`.
-6. Для установщика: откройте `desktop/build_installer.iss` в Inno Setup Compiler.
+## Требования (один раз установить на Windows)
+- **Node.js 22+**: https://nodejs.org/ (или `winget install OpenJS.NodeJS.LTS`)
+- **Python 3.11+**: https://python.org/ (обязательно с галочкой **Add python.exe to PATH**)
+- **FFmpeg**: `winget install Gyan.FFmpeg`
+- *(необязательно, для Setup.exe)* **Inno Setup 6**: `winget install JRSoftware.InnoSetup`
 
-## Что поддержано в оболочке
-- Per-Monitor DPI для нескольких мониторов
-- Хранение SQLite WAL и проектов в `%APPDATA%\boCutStudio3` (полная поддержка кириллицы)
-- Системный трей и Windows Toast-уведомления
-- Автоматический запуск и корректная остановка локального Node.js-сервера
-- Автообновление через проверку версии релиза GitHub Releases (конфигурируется при сборке)
+## Сборка EXE
+Просто дважды кликните по файлу **`build_exe.bat`** в корне проекта!
+
+Скрипт сам сделает всё:
+1. Установит зависимости Node.js (`npm install`).
+2. Соберёт frontend (`dist/`) и backend (`dist-server/server.mjs`).
+3. Установит `pywebview`, `pystray`, `Pillow`, `win10toast` и `PyInstaller`.
+4. Скомпилирует **`release\boCutStudio3.exe`**.
+5. Подготовит автономную папку **`release\`** (вместе с `dist`, `dist-server` и runtime `node_modules`).
+6. Если установлен Inno Setup 6 — автоматически соберёт установщик **`release-installer\boCut-Studio-3.0-Setup.exe`**.
+
+## Запуск
+- Готовое приложение: **`release\boCutStudio3.exe`** (переносите всю папку `release\` целиком).
+- Быстрый запуск без пересборки EXE: **`desktop\run_desktop.bat`**.
+- Данные проектов и база SQLite WAL сохраняются в `%APPDATA%\boCutStudio3` (кириллица в путях поддерживается).
