@@ -1,0 +1,6 @@
+{
+  "name": "boCut Studio Audit & Blueprint",
+  "description": "Интерактивный аудит, матрица функций и дорожная карта переработки boCut Studio (JAGUARWR/boCut_ v1.9.1) в версию 2.0.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
