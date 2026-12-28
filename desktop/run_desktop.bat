@@ -8,5 +8,9 @@ if not exist "dist-server\server.mjs" (
   exit /b 1
 )
 
-python desktop\bocut_desktop.py
+if exist "build\venv\Scripts\python.exe" (
+  "build\venv\Scripts\python.exe" desktop\bocut_desktop.py
+) else (
+  python desktop\bocut_desktop.py
+)
 pause

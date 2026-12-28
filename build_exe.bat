@@ -49,22 +49,35 @@ if errorlevel 1 (
 )
 
 echo.
-echo [3/5] Установка Python зависимостей и PyInstaller...
-python -m pip install --upgrade pip
-python -m pip install -r desktop\requirements.txt pyinstaller
+echo [3/5] Подготовка изолированного Python-окружения ^(build\venv^) и установка пакетов...
+set "VENV_DIR=build\venv"
+set "VENV_PY=%VENV_DIR%\Scripts\python.exe"
+set "PYTHONNOUSERSITE=1"
+
+if not exist "%VENV_PY%" (
+  python -m venv "%VENV_DIR%"
+  if errorlevel 1 (
+    echo [ОШИБКА] Не удалось создать виртуальное окружение Python ^(build\venv^)
+    pause
+    exit /b 1
+  )
+)
+
+"%VENV_PY%" -m pip install --disable-pip-version-check -r desktop\requirements.txt pyinstaller
 if errorlevel 1 (
   echo [ОШИБКА] Не удалось установить Python-пакеты
+  echo Проверьте интернет-соединение. Если включён SOCKS-прокси или VPN, временно отключите его.
   pause
   exit /b 1
 )
 
 echo.
 echo [4/5] Компиляция boCutStudio3.exe через PyInstaller...
-if exist build rmdir /s /q build
+if exist build\pyinstaller rmdir /s /q build\pyinstaller
 if exist release rmdir /s /q release
 mkdir release
 
-python -m PyInstaller --noconfirm --clean --onefile --noconsole --name boCutStudio3 --distpath release --workpath build\pyinstaller desktop\bocut_desktop.py
+"%VENV_PY%" -m PyInstaller --noconfirm --clean --onefile --noconsole --name boCutStudio3 --distpath release --workpath build\pyinstaller desktop\bocut_desktop.py
 if errorlevel 1 (
   echo [ОШИБКА] Ошибка сборки PyInstaller
   pause
