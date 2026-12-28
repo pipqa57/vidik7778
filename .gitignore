@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-server/
+.bocut-data/
+.env
+.env.local
+tsconfig.tsbuildinfo
+*.log
+*.mp4
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.pyc
+build/
+Output/
